@@ -1,0 +1,116 @@
+﻿---
+title: CAD Vision (XR CAD Review)
+description: A mixed-reality review application that transfers SolidWorks assemblies to Meta Quest. My work focused on assembly manipulation, controller and hand interaction, and floating UI. Third place in the Microsoft Challenge at ShellHacks 2026.
+sidebar:
+  order: 2
+prev: false
+next: false
+---
+
+import axelVideo from '../../../assets/cv-axel.webm';
+import disassembleVideo from '../../../assets/cv-pcb-disassemble.webm';
+import scaleVideo from '../../../assets/cv-pcb-scale.webm';
+import multiplayerVideo from '../../../assets/cv-muliplayer.webm';
+
+<div style="text-align: center;">
+**3rd Place - Microsoft Challenge, ShellHacks 2026**
+
+**Links:** [GitHub](https://github.com/BAAA-Hacks/cad-vision) · [Devpost](https://devpost.com/software/cadvision) · [Demo on YouTube](https://www.youtube.com/watch?v=0-bYjncKWIs) · [Hackathon Release](https://github.com/BAAA-Hacks/cad-vision/releases/tag/v1.0)
+</div>
+
+<video class="cad-demo" src={axelVideo} autoplay loop muted playsinline preload="metadata" aria-label="Interacting with a model imported from SolidWorks on the Meta Quest" />
+<div style="text-align: center;">
+*Interacting with a model imported from SolidWorks on the Meta Quest*
+</div>
+
+At ShellHacks 2026, my three teammates and I built CAD Vision to review SolidWorks assemblies on Meta Quest. I focused on letting users select, take apart, move, and reset components with controllers or tracked hands while keeping track of how each part belongs in the assembly.
+
+## My Contributions
+
+- **Manipulation service:** Designed shared controls for selecting, detaching, and resetting parts, and connected imported models to those controls.
+- **Controller and hand interaction:** Built a common pointer system, click/drag handling, reach assistance, and two-hand scaling and rotation.
+- **Floating UI:** Built reusable windows with ray-based dragging, easy-to-grab edges, edge glow, and corner resizing.
+- **Shared review:** Contributed to multiplayer integration and improvements alongside Brandon, who worked on model import and multiplayer implementation.
+
+## How It Works
+
+The SolidWorks add-in exports two matching files: `model.glb` for the geometry and `metadata.json` for the assembly structure and available engineering data, such as materials and mates. It zips the files and sends them over the local network to the headset.
+
+The headset loads the model and connects each CAD component ID to a Unity object. Hands, controllers, menus, and permitted AI actions then use the same manipulation service. Moving or scaling a part changes the view, not the original SolidWorks document.
+
+```mermaid
+flowchart TD
+    SW["SolidWorks add-in"] --> PK["GLB + engineering metadata"]
+    PK -->|"Local transfer"| LD["Quest receiver and runtime loader"]
+    LD --> REG["CAD ID registry and runtime bridge"]
+    REG --> SVC["Visual manipulation service"]
+    INPUT["Hands, controllers, and menus"] --> SVC
+    PK --> AI["CADEN metadata queries"]
+    AI -->|"View actions outside shared rooms"| SVC
+    NET["Shared room coordinator"] <--> SVC
+    NET <-->|"Relay"| PEER["Second headset"]
+```
+
+## Engineering Decisions
+
+### Preserving Assembly Identity
+
+Assemblies can contain nested groups and several parts with the same name. Unique component IDs keep those parts distinct, while selection follows the assembly structure.
+
+Clicking a part inside a subassembly first selects the subassembly. Entering it lets the user select individual parts. A detached part can be inspected on its own, then returned to its recorded parent and position.
+
+When a new model loads, a runtime bridge updates the service's component list so the same controls work with the new assembly.
+
+<video class="cad-demo" src={disassembleVideo} autoplay loop muted playsinline preload="metadata" aria-label="Disassembling a PCB imported from SolidWorks on the Meta Quest" />
+<div style="text-align: center;">
+*Disassembling a PCB imported from SolidWorks on the Meta Quest*
+</div>
+
+### Consistent Controller and Hand Input
+
+Controllers and tracked hands use the same pointer system. Each provides a direction, a hovered target, and a select signal from a trigger or pinch.
+
+- **Click versus drag:** Small movement and timing thresholds help prevent a click from accidentally moving a part.
+- **Reach assistance:** Distant parts move faster toward or away from the user, while sideways movement stays 1:1. Grabbing preserves the point selected instead of snapping to the part's center.
+- **Two-hand gestures:** Moving hands apart scales the model; turning them rotates it. Separate thresholds help keep those actions distinct.
+
+<video class="cad-demo" src={scaleVideo} autoplay loop muted playsinline preload="metadata" aria-label="Scaling a PCB imported from SolidWorks on the Meta Quest" />
+<div style="text-align: center;">
+*Scaling a PCB imported from SolidWorks on the Meta Quest*
+</div>
+
+### Reusable Floating Windows
+
+I built reusable windows modeled on Quest's floating UI. Windows follow the grabbed point, face the user while moving, and stay in place when released. Wide grab areas and an edge glow make them easier to pick up, while corner handles allow resizing.
+
+All menus share these behaviors, so moving and resizing them feels consistent.
+
+## CADEN and Shared Review
+
+**CADEN** is the team's Gemini-powered assistant. It uses exported CAD data to answer questions about parts, assembly structure, and mates. In an individual review, it can also select, focus, hide, or restore parts. ElevenLabs handles speech input and spoken replies. Answers depend on the available CAD data, and AI features need service credentials and a network connection.
+
+**Shared review** lets two people review a model through Unity Multiplayer Services and Relay. Part movement is synchronized, while selection and display settings stay separate on each headset. People in the same room use Meta shared spatial anchors when alignment succeeds; remote users share a virtual space. CADEN can answer questions in shared rooms, but cannot move parts there.
+
+<video class="cad-demo" src={multiplayerVideo} autoplay loop muted playsinline preload="metadata" aria-label="A demonstration of multiplayer between two users" />
+<div style="text-align: center;">
+*A demonstration of multiplayer between two users*
+</div>
+
+## The Team - BAAA
+
+- [Alexander Nardi](https://linkedin.com/in/alexander-nardi/) - CADEN AI Assistant
+- [Brandon Stile](https://www.linkedin.com/in/brandon-stile/) - Model import, multiplayer, and shared controls/UI work
+- [Aiden O'Connor](https://linkedin.com/in/aidenoconnor55/) - SolidWorks add-in and export pipeline
+- [Adam Brandt](https://linkedin.com/in/adam-k-brandt) - Interaction, manipulation, and floating UI systems
+
+<style>
+{`
+  .sl-markdown-content .cad-demo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid var(--sl-color-gray-4);
+    border-radius: 12px;
+  }
+`}
+</style>
