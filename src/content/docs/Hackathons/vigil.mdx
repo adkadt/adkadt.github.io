@@ -1,0 +1,139 @@
+---
+title: VIGIL (Thermal SAR Drone)
+description: A thermal search-and-rescue drone prototype built at Knight Hacks IX. My work included airframe design, custom flight hardware, INAV integration, log-driven tuning, thermal capture, and telemetry.
+sidebar:
+  order: 3
+prev: false
+next: false
+---
+
+import crashVideo from '../../../assets/vigil-drone-crash.webm';
+import hoverVideo from '../../../assets/vigil-hover.webm';
+import thermalVideo from '../../../assets/vigil-thermal-view.webm';
+
+<div style="text-align:center;">
+**Knight Hacks IX - October 9–11, 2026**
+
+**Links:** [VIGIL GitHub](https://github.com/BAAA-Hacks/vigil) · [Redstart GitHub](https://github.com/adkadt/redstart) · [Devpost](https://devpost.com/software/vigil-1fx8gp) · [Demo on YouTube](https://www.youtube.com/watch?v=0jwwaFb0ppM)
+</div>
+
+![Two VIGIL drone prototypes, with my airframe design on the right](../../../assets/vigil-banner.jpg)
+<div style="text-align: center;">
+*The two VIGIL prototypes. I designed the airframe on the right.*
+</div>
+
+VIGIL is a thermal search-and-rescue drone prototype built by our four-person team. I led hardware and flight systems, bringing a custom carrier PCB into the hackathon and adapting INAV to its sensors. When early flights became unstable, I built an onboard recorder and used the logs to tune the controller.
+
+## My Contributions
+
+- **Mechanical design:** Designed a complete airframe and the landing legs used on both drones.
+- **Redstart hardware:** Designed the carrier PCB and hand-soldered the board used in flight.
+- **Flight firmware and tuning:** Created a custom INAV module, added sensor support, and used flight logs to diagnose instability and tune the controller.
+- **Thermal capture:** Developed ESP32-S3 capture and Wi-Fi streaming of the thermal camera video.
+
+## How It Works
+
+The goal was to explore a more affordable thermal search platform, designed around a sub-$500 drone hardware target. Thermal images and flight telemetry take separate paths to a ground computer, where detection software and the dashboard help an operator review possible sightings.
+
+```mermaid
+flowchart TD
+    CAM["FLIR Lepton 3.5"] --> ESP["ESP32-S3 thermal capture"]
+    ESP -->|"Wi-Fi frames"| AI["Ground computer: detection and tracking"]
+    AI --> UI["Operator dashboard"]
+    FC["Redstart carrier / INAV"] -->|"ExpressLRS telemetry"| TX["RadioMaster Pocket"]
+    TX -->|"USB serial"| BR["Python telemetry bridge"]
+    BR -->|"Server-Sent Events"| UI
+    MAP["Offline maps and terrain"] --> UI
+```
+
+These interfaces were tested as separate subsystems; an airborne search mission was not validated.
+
+## Airframe Design
+
+I designed and built the orange airframe shown, including its body and landing legs, and planned the carbon-fiber rod arrangement. Both drones used the same landing leg design but had different body shapes and motor arrangements.
+
+![Photo of the drone built by me](../../../assets/vigil-orange.jpg)
+<div style="text-align:center;">
+*Early prototype of the orange drone designed and built by me*
+</div>
+
+## Redstart: Custom Flight Hardware
+
+I developed [Redstart](https://github.com/adkadt/redstart) before the hackathon as a carrier for a microcontroller dev board and sensor breakout modules. The two-layer board connects an STM32F411 Black Pill, an IMU, a pressure sensor, GPS, an ExpressLRS receiver, and four ESC signal outputs. JLCPCB manufactured the boards, and I hand-assembled the one we flew.
+
+| Part | Role | Description |
+|---|---|---|
+| STM32F411 | Microcontroller | Runs the customized INAV flight firmware |
+| ISM330DHCX | IMU |  Measures rotation and acceleration |
+| BMP581 | Barometer | Measures air pressure for altitude estimation |
+| LIS3MDL | Magnetometer | Provides heading measurement |
+| PA1616D | GPS | Provide global position data |
+
+![Assembled Redstart carrier PCB with processor, sensor, and GPS modules](../../../assets/vigil-redstart-pcb.png)
+<div style="text-align: center;">
+*The assembled Redstart carrier with its processor, sensor, and GPS modules.*
+</div>
+
+The onboard regulator failed during bring-up; its cause was not established. I removed it and powered the board through its existing auxiliary input with a separate 5 V supply. This let testing continue, although the original power circuit and battery-voltage sensing were not validated in flight.
+
+## From Unstable Flights to Manual Hover
+
+I extended INAV 7.1.2 with a custom board target and sensor support. Early takeoffs exposed an IMU filtering problem that produced a false rotation reading. Fixing it addressed that issue, but later flights still oscillated. My airframe crashed during this testing and was rebuilt twice. We continued testing with Aiden's airframe, which we ultimately used to achieve stable hover.
+
+<video class="vigil-media" src={crashVideo} width="1080" height="1110" autoplay loop muted playsinline controls preload="metadata" aria-label="VIGIL flight test ending in a crash" />
+<div style="text-align: center;">
+*My airframe during an unstable flight test that ended in a crash.*
+</div>
+
+The board had no dedicated flight-log storage, so I built a RAM recorder that kept the latest 16 seconds at 50 Hz and exported them as CSV. During testing with Aiden's airframe, those logs revealed growing oscillations and excessive integral action. I adjusted the controller, including how integral error accumulates before takeoff, and tested successive changes.
+
+Flight 6 reached steady manual hover. The documented analysis of its 13-second steady segment reported:
+
+| Attitude deviation | RMS | Peak |
+|---|---|---|
+| Roll | 0.88° | 2.3° |
+| Pitch | 1.0° | 4.0° |
+
+<video class="vigil-media" src={hoverVideo} width="1280" height="720" autoplay loop muted playsinline controls preload="metadata" aria-label="VIGIL drone hovering during a manual flight test" />
+<div style="text-align: center;">
+*Successful manual hover using Aiden's airframe and the Redstart flight hardware.*
+</div>
+
+## Thermal Capture and Ground Telemetry
+
+The FLIR Lepton 3.5 supplies 160 × 120 thermal images to an ESP32-S3. I separated camera capture from network streaming and fixed driver issues involving synchronization, bounds checks, and stalled reads. The bench test recorded about 8.8 unique frames per second. The stream preserves raw 16-bit sensor data as well as a viewable image.
+
+Flight telemetry travels through ExpressLRS to the RadioMaster Pocket, then over USB to my Python bridge. The bridge decodes CRSF messages and sends updates to the dashboard. I also worked on altitude references, sensor status, and heading displays so relative yaw would not be presented as a valid compass heading. This extended telemetry was tested on the ground after the successful hover.
+
+Alexander's detection and tracking software runs on the ground computer. The dashboard, developed mainly by Alexander and Brandon, brings those observations together with maps and telemetry for human review. Target locations are estimates when sufficient data is available; field accuracy was not established.
+
+<video class="vigil-media" src={thermalVideo} width="640" height="360" autoplay loop muted playsinline controls preload="metadata" aria-label="Thermal footage of a person with detection and tracking overlays" />
+<div style="text-align: center;">
+*Example thermal footage with person-detection and tracking overlays.*
+</div>
+
+## Results and Next Steps
+
+The project demonstrated manual hover, bench-tested thermal capture, and ground-tested radio telemetry and dashboard integration. The next step is to validate those systems together: align camera and flight data, measure target-location error, and test airborne detection. Altitude hold, waypoint flight, and autonomous search were not demonstrated.
+
+## The Team - BAAA
+
+- [Adam Brandt](https://devpost.com/adkadt) - Airframe and shared landing-leg design, carrier PCB, flight firmware and tuning, thermal capture, telemetry integration
+- [Aiden O'Connor](https://devpost.com/aidenoconnor55) - Airframe body design used for successful hover, sensor schematic/library contributions, PCB assembly, early thermal framework
+- [Alexander Nardi](https://devpost.com/anardi26388) - AI detection and tracking and dataset tooling
+- [Brandon Stile](https://devpost.com/bgstile06) - Operator dashboard, maps, routing, and offline mission preparation
+
+<style>{`
+  .sl-markdown-content .vigil-media,
+  .sl-markdown-content img[src*="vigil-"] {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(32rem, 70vh);
+    object-fit: contain;
+    margin-inline: auto;
+    border: 2px solid var(--sl-color-gray-4);
+    border-radius: 12px;
+  }
+`}</style>

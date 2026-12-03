@@ -8,6 +8,10 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
     site: 'https://abrandt.xyz',
+    markdown: {
+        // Keep GFM tables enabled for the installed MDX integration.
+        gfm: true,
+    },
     integrations: [
         mermaid(),
         sitemap(),
