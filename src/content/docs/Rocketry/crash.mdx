@@ -1,0 +1,143 @@
+---
+title: CRASH | Eggress and Return 
+description: A high-power rocket designed to safely carry eggs and water, with dual-deployment recovery, GPS tracking, and onboard video.
+sidebar:
+  label: CRASH - Senior Design
+  order: 1
+prev: false
+next: false
+---
+
+import overviewVideo from '../../../assets/crash-overview.webm';
+import overviewPoster from '../../../assets/crash-overview-poster.webp';
+import ejectionVideo from '../../../assets/crash-ejection-test.webm';
+
+<div style="text-align: center;">
+**UCF Mechanical Engineering Senior Design · 2026**
+
+**Eggress & Return · Avionics Subsystem Lead**
+</div>
+
+<video class="crash-media" src={overviewVideo} poster={overviewPoster.src} width="1920" height="1080" controls playsinline preload="metadata" aria-label="CRASH overview with rocket close-ups and onboard flight footage" />
+<div style="text-align: center;">
+*Preview video of rocket including onboard video starting at 1:00.*
+</div>
+
+For CRASH, our four-person team designed, built, and flew a high-power rocket carrying eggs, water, flight instrumentation, and a camera. I led avionics and designed the complete avionics bay, including its removable electronics sled and curved camera fairing. I also helped manufacture components and integrate the vehicle.
+
+The rocket completed both parachute deployments, recorded video of the full flight onboard, and returned with both eggs intact. Its measured final-descent speed met the requirement, although its apogee fell below the target altitude.
+
+
+## My Contributions
+
+- **Avionics bay design:** Designed the full bay in SolidWorks, including the removable sled, component mounts, and the camera fairing.
+- **Commercial avionics integration:** Selected and integrated the flight computer, GPS tracker, and camera.
+- **Vehicle integration:** Worked with the aerostructures, payload, and recovery leads to fit the subsystem into the complete rocket.
+
+![Eggscalibur lifting off the launch rail with visible motor exhaust](../../../assets/crash-launch-mh.jpg)
+<div style="text-align: center;">
+*Eggscalibur at liftoff. Photo by [Michael Hernandez](https://www.linkedin.com/in/michael-hernandez-ucf/).*
+</div>
+
+## The Design Challenge
+
+The mission called for an apogee of 1,000–1,500 ft AGL, recovery within 800 ft of the pad, and a maximum descent speed of 25 ft/s during the final five seconds. The eggs and water also had to survive the flight and landing.
+
+My bay had to fit the electronics into a cylindrical airframe while preserving access for wiring, power switches, and all the components. It also provided an external camera for live transmission and recording (video above).
+
+## A Removable Avionics Bay
+
+The electronics sled had to pass completely through the airframe coupler. That made the placement of batteries, connectors, and camera hardware part of the mechanical design. I designed the mounting and access arrangement around those constraints. The bay brought the flight computer, tracker, batteries, and video hardware into one serviceable assembly.
+
+![Internal view of the avionics bay](../../../assets/crash-av-bay-internal.png)
+<div style="text-align: center;">
+*SolidWorks model of the removable electronics sled and component mounts.*
+</div>
+
+### Camera Mounting
+
+We chose a downward-facing external camera to capture the launch and recovery. I designed a curved fairing and inner mounting interface around the switch band, while keeping the electronics sled removable.
+
+The final vehicle used two opposing camera shrouds, with one camera installed. The second shroud provided approximate aerodynamic symmetry. The team represented the shrouds in OpenRocket as fins to estimate their effect on stability.
+
+![External view of the avionics bay with visible camera](../../../assets/crash-av-bay-external.png)
+<div style="text-align: center;">
+*SolidWorks model of the assembled bay and opposing camera shrouds.*
+</div>
+
+
+
+## Flight Electronics and Data Paths
+
+The final vehicle flew commercial avionics. A Missile Works RRC3 handled flight logging and recovery events, with a Jolly Logic AltimeterOne providing a separate apogee measurement device. A Featherweight GPS tracker handled location updates independently.
+
+The RunCam Split4 V2 recorded onboard while an analog transmitter sent video to the ground. Keeping a local recording preserved the flight footage even when the live video could potentially drop. 
+
+```mermaid
+flowchart TD
+    BAY["Avionics bay"] --> FC["RRC3 flight computer"]
+    FC --> LOG["Altitude and vertical velocity log"]
+    FC --> REC["Drogue and main recovery events"]
+    BAY --> GPS["GPS tracker"]
+    GPS --> GROUND["Ground receiver"]
+    BAY --> CAM["Onboard camera"]
+    CAM --> SD["Local flight recording"]
+    CAM --> TX["Analog video transmitter"]
+```
+
+## Build and Ground Testing
+
+The build combined 3D-printed components alongside cut and finished parts. I contributed to the manufacturing work alongside the other subsystem leads, then integrated the avionics with the surrounding vehicle sections.
+
+Before launch, I checked live video and local recording and configured the recovery avionics. Ground verification was limited, so the final flight was an important test of the integrated system.
+
+<video class="crash-media" src={ejectionVideo} width="846" height="706" controls playsinline preload="metadata" aria-label="CRASH ground ejection test showing airframe separation" />
+<div style="text-align: center;">
+*Ground ejection testing of the recovery system, showing separation of the airframe sections.*
+</div>
+
+![Me assembling sections of the final rocket ahead of UCF CECS Senior Design Showcase](../../../assets/crash-build.jpg)
+<div style="text-align: center;">
+*Me assembling sections of the final rocket ahead of UCF CECS Senior Design Showcase.*
+</div>
+
+## Flight Results
+We had successful drogue and main deployments, onboard recording, video transmission, and GPS tracking throughout the entirety of flight. The rocket landed approximately 10 ft from the pad, with both eggs intact and no observed water loss.
+
+| Measurement | Requirement | Recorded result |
+|---|---|---|
+| Apogee | 1,000–1,500 ft AGL | 950.22 ft AGL — below target |
+| Maximum descent speed in final 5 seconds | At most 25 ft/s | 23.34 ft/s |
+| Distance from launch pad | Within 800 ft | Approximately 10 ft |
+| Fragile payload recovery | Eggs intact; no water loss | Both eggs intact; no loss observed |
+
+![Eggscalibur's connected rocket sections descending beneath deployed parachutes](../../../assets/crash-descent-mh.jpg)
+<div style="text-align: center;">
+*Eggscalibur descending under parachutes during recovery. Photo by [Michael Hernandez](https://www.linkedin.com/in/michael-hernandez-ucf/).*
+</div>
+
+Recovery protected both eggs and retained the water payload, while apogee remained below target. Further work would focus on refining mass and aerodynamic predictions and expanding ground testing.
+
+## The Team
+
+- **[Adam Brandt](https://www.linkedin.com/in/adam-k-brandt/)** — Avionics lead
+- **[Dennis Garcia](https://www.linkedin.com/in/dennis-garcia-/)** — Aerostructures lead & Project manager
+- **[Evan Boze](https://www.linkedin.com/in/evan-boze-30942a28a/)** — Payload lead
+- **[Michael Hernandez](https://www.linkedin.com/in/michael-hernandez-ucf/)** — Recovery lead
+
+**Faculty advisor:** [Adam Marquardt](https://www.linkedin.com/in/adam-marquardt/)
+
+<style>{`
+  .sl-markdown-content .crash-media,
+  .sl-markdown-content img[src*="crash-"] {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: min(32rem, 70vh);
+    object-fit: contain;
+    margin-inline: auto;
+    border: 2px solid var(--sl-color-gray-4);
+    border-radius: 12px;
+  }
+`}</style>
